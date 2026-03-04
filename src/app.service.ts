@@ -3,7 +3,6 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { envConfig } from './config';
 import { HttpStatus, ValidationPipe } from '@nestjs/common';
-import { join } from 'path';
 
 export class App {
   static async main() {
@@ -11,7 +10,7 @@ export class App {
     const PORT = envConfig.PORT || 7000;
 
     app.setGlobalPrefix('/api');
-    app.useStaticAssets('/root/uploads', {
+    app.useStaticAssets('/uploads', {
       prefix: '/api/',
     });
 
@@ -34,19 +33,8 @@ export class App {
       credentials: false,
     });
 
-    app.use((req, res, next) => {
-      if (req.method === 'OPTIONS') {
-        res.status(200).end();
-        return;
-      }
-      next();
-    });
-
     await app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
-      console.log(
-        `Static files are served from: ${join(__dirname, '..', 'uploads')}`,
-      );
     });
   }
 }

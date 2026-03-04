@@ -1,8 +1,8 @@
 import {
+  IsEmail,
   IsNotEmpty,
   IsNumber,
   IsOptional,
-  IsPhoneNumber,
   IsString,
   IsStrongPassword,
 } from 'class-validator';
@@ -19,9 +19,9 @@ export class SingUpDto {
   @IsNotEmpty()
   password: string;
 
-  @IsPhoneNumber('UZ')
+  @IsEmail()
   @IsNotEmpty()
-  phoneNumber: string;
+  email: string;
 
   @IsNumber()
   @IsOptional()

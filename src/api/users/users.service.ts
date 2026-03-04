@@ -1,16 +1,25 @@
-import { ConflictException, Injectable, OnModuleInit } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  OnModuleInit,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Not } from 'typeorm';
+
 import { User } from 'src/core/entity/user.entity';
 import type { UserRopository } from 'src/core/repository/user.repository';
+
 import { BaseService } from 'src/infrastructure/utils/BaseService';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+
 import { Roles } from 'src/common/enum/userEnum';
 import { envConfig } from 'src/config';
 import { CryptoService } from 'src/infrastructure/helpers/Crypto';
+
 import { succesRes } from 'src/infrastructure/utils/succes-res';
 import { ISucces } from 'src/infrastructure/utils/succes.interface';
-import { Not } from 'typeorm';
 
 @Injectable()
 export class UsersService
@@ -25,66 +34,86 @@ export class UsersService
   }
 
   async onModuleInit() {
-    const exitsSuperAdmin = await this.getRepository.findOne({
+    const existsSuperAdmin = await this.getRepository.findOne({
       where: { role: Roles.SUPERADMIN },
     });
-    if (!exitsSuperAdmin) {
+
+    if (!existsSuperAdmin) {
       const superAdmin = this.getRepository.create({
         username: envConfig.SUPERADMIN.USERNAME,
         password: await this.crypto.hashPassword(envConfig.SUPERADMIN.PASSWORD),
-        phoneNumber: envConfig.SUPERADMIN.PHONE,
+        email: envConfig.SUPERADMIN.EMAIL,
         role: Roles.SUPERADMIN,
       });
+
       await this.getRepository.save(superAdmin);
     }
   }
 
-  async createUser(dto: CreateUserDto, role: Roles) {
-    const { username, phoneNumber, password } = dto;
-    const exitsUsername = await this.getRepository.findOne({
+  // ✅ Controller shu methodni chaqiryapti
+  async createUser(dto: CreateUserDto, role: Roles): Promise<ISucces> {
+    const { username, email, password } = dto;
+
+    const existsUsername = await this.getRepository.findOne({
       where: { username },
     });
-    if (exitsUsername) {
-      throw new ConflictException('username already exits');
+    if (existsUsername) {
+      throw new ConflictException('username already exists');
     }
-    const exitsPhoneNumber = await this.getRepository.findOne({
-      where: { phoneNumber },
+
+    const existsEmail = await this.getRepository.findOne({
+      where: { email },
     });
-    if (exitsPhoneNumber) {
-      throw new ConflictException('phone number already exits');
+    if (existsEmail) {
+      throw new ConflictException('email already exists');
     }
+
     const hashPass = await this.crypto.hashPassword(password);
+
     const user = this.getRepository.create({
       ...dto,
       password: hashPass,
       role,
     });
-    await this.getRepository.save(user);
-    return succesRes(user, 201);
+
+    const saved = await this.getRepository.save(user);
+
+    // passwordni response'dan olib tashlaymiz
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { password: _pw, ...safeUser } = saved as any;
+
+    return succesRes(safeUser, 201);
   }
 
   async update(id: string, dto: UpdateUserDto): Promise<ISucces> {
-    await this.findOneById(id);
-    const { username, phoneNumber, password } = dto;
-    const existsUsername = await this.getRepository.findOne({
-      where: { username, id: Not(id) },
-    });
-    if (existsUsername) {
-      throw new ConflictException('username already exits');
-    }
-    const existsPhone = await this.getRepository.findOne({
-      where: { phoneNumber, id: Not(id) },
-    });
-    if (existsPhone) {
-      throw new ConflictException('phone number already exits');
-    }
-    const updateData: any = { ...dto };
-    if (password) {
-      updateData.password = await this.crypto.hashPassword(password);
+    const current = await this.getRepository.findOne({ where: { id } });
+    if (!current) throw new NotFoundException(`User with ID ${id} not found`);
+
+    if (dto.username && dto.username !== current.username) {
+      const existsUsername = await this.getRepository.findOne({
+        where: { username: dto.username, id: Not(id) },
+      });
+      if (existsUsername) throw new ConflictException('username already exists');
     }
 
-    await this.getRepository.update(id, dto);
-    const data = await this.getRepository.findOne({ where: { id } });
-    return succesRes(data);
+    if (dto.email && dto.email !== current.email) {
+      const existsEmail = await this.getRepository.findOne({
+        where: { email: dto.email, id: Not(id) },
+      });
+      if (existsEmail) throw new ConflictException('email already exists');
+    }
+
+    const updateData: any = { ...dto };
+    if (dto.password) {
+      updateData.password = await this.crypto.hashPassword(dto.password);
+    }
+
+    await this.getRepository.update(id, updateData);
+
+    const updated = await this.getRepository.findOne({ where: { id } });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { password: _pw, ...safeUser } = (updated ?? {}) as any;
+
+    return succesRes(safeUser);
   }
 }

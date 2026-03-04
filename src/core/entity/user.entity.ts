@@ -1,5 +1,4 @@
-import { Column, Entity, ManyToMany, OneToMany, JoinTable } from 'typeorm';
-import { Event } from './event.entity';
+import { Column, Entity } from 'typeorm';
 import { BaseEntity } from 'src/common/database/BaseEntity';
 import { Roles } from 'src/common/enum/userEnum';
 
@@ -15,15 +14,11 @@ export class User extends BaseEntity {
   password: string;
 
   @Column({ type: 'varchar', unique: true })
-  phoneNumber: string;
+  email: string;
 
   @Column({ type: 'int', nullable: true })
   age: number;
 
   @Column({ type: 'enum', enum: Roles })
   role: Roles;
-
-  @ManyToMany(() => Event, (event) => event.users)
-  @JoinTable()
-  events: Event[];
 }

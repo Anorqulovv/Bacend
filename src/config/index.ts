@@ -11,6 +11,6 @@ export const envConfig = {
   SUPERADMIN: {
     USERNAME: String(process.env.SUPERADMIN_USERNAME),
     PASSWORD: String(process.env.SUPERADMIN_PASSWORD),
-    PHONE: String(process.env.SUPERADMIN_PHONE),
+    EMAIL: String(process.env.SUPERADMIN_EMAIL),
   },
 };

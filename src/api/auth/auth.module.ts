@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { JwtModule } from '@nestjs/jwt';
+
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
-import { TypeOrmModule } from '@nestjs/typeorm';
+
 import { User } from 'src/core/entity/user.entity';
 import { CryptoService } from 'src/infrastructure/helpers/Crypto';
-import { JwtModule, JwtService } from '@nestjs/jwt';
 import { TokenService } from 'src/infrastructure/helpers/Token';
 
 @Module({
@@ -15,6 +17,7 @@ import { TokenService } from 'src/infrastructure/helpers/Token';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, CryptoService, JwtService, TokenService],
+  providers: [AuthService, CryptoService, TokenService],
+  exports: [AuthService],
 })
 export class AuthModule {}

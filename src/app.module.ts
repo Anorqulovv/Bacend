@@ -4,7 +4,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { envConfig } from './config';
 import { UsersModule } from './api/users/users.module';
-import { EventsModule } from './api/events/events.module';
+import { MoviesModule } from './api/movies/movies.module';
 import { AuthModule } from './api/auth/auth.module';
 
 @Module({
@@ -21,7 +21,7 @@ import { AuthModule } from './api/auth/auth.module';
       serveRoot: `/api/${envConfig.UPLOAD_PATH}`,
     }),
     UsersModule,
-    EventsModule,
+    MoviesModule,
     AuthModule,
   ],
 })

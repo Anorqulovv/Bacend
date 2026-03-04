@@ -1,6 +1,6 @@
 import {
+  IsEmail,
   IsNotEmpty,
-  IsPhoneNumber,
   IsString,
   IsStrongPassword,
 } from 'class-validator';
@@ -14,7 +14,7 @@ export class CreateUserDto {
   @IsNotEmpty()
   password: string;
 
-  @IsPhoneNumber('UZ')
+  @IsEmail()
   @IsNotEmpty()
-  phoneNumber: string;
+  email: string;
 }

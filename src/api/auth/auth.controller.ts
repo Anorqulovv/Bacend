@@ -8,12 +8,12 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('signin')
-  signIn(@Body() dto: SingInDto) {
+  async signIn(@Body() dto: SingInDto) {
     return this.authService.signIn(dto);
   }
 
   @Post('signup')
-  async signup(@Body() dto: SingUpDto) {
+  async signUp(@Body() dto: SingUpDto) {
     return this.authService.signup(dto);
   }
 }
